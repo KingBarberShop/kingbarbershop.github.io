@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Disponibilidad - KingBarberShop</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #111;
+      color: #fff;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background-color: #222;
+      padding: 1rem;
+      text-align: center;
+    }
+    h1 {
+      margin: 0;
+      color: #f2b134;
+    }
+    .contenedor {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .tarjeta {
+      background-color: #1b1b1b;
+      border: 1px solid #333;
+      border-radius: 10px;
+      margin: 1rem;
+      padding: 1rem;
+      width: 300px;
+      box-shadow: 0 0 10px #000;
+    }
+    .tarjeta h2 {
+      margin-top: 0;
+      color: #f2b134;
+    }
+    .horario {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5rem;
+      border-bottom: 1px solid #333;
+    }
+    .disponible {
+      color: #00ff00;
+    }
+    .ocupado {
+      color: #ff4d4d;
+    }
+    @media (max-width: 768px) {
+      .tarjeta {
+        width: 90%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Disponibilidad - KingBarberShop</h1>
+  </header>
+  <main class="contenedor" id="contenedor-barberos">
+    <!-- Las tarjetas se llenarán dinámicamente -->
+  </main>
+
+  <script>
+    const HOJA_PUBLICA = "https://docs.google.com/spreadsheets/d/e/tu_enlace_csv/pub?output=csv"; // Reemplaza esto
+
+    async function cargarDatos() {
+      const respuesta = await fetch(HOJA_PUBLICA);
+      const texto = await respuesta.text();
+      const lineas = texto.split('\n');
+      const datos = lineas.slice(1).map(l => l.split(','));
+
+      const barberos = {};
+      datos.forEach(([barbero, dia, hora, estado]) => {
+        const clave = `${barbero} - ${dia}`;
+        if (!barberos[clave]) barberos[clave] = [];
+        barberos[clave].push({ hora, estado });
+      });
+
+      const contenedor = document.getElementById('contenedor-barberos');
+      contenedor.innerHTML = '';
+
+      for (const [clave, horarios] of Object.entries(barberos)) {
+        const tarjeta = document.createElement('div');
+        tarjeta.className = 'tarjeta';
+        tarjeta.innerHTML = `<h2>${clave}</h2>`;
+
+        horarios.forEach(({ hora, estado }) => {
+          const div = document.createElement('div');
+          div.className = 'horario';
+          div.innerHTML = `
+            <span>${hora}</span>
+            <span class="${estado.trim().toLowerCase() === 'disponible' ? 'disponible' : 'ocupado'}">
+              ${estado.trim()}
+            </span>
+          `;
+          tarjeta.appendChild(div);
+        });
+
+        contenedor.appendChild(tarjeta);
+      }
+    }
+
+    cargarDatos();
+  </script>
+</body>
+</html>
